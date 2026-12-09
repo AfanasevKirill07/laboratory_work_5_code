@@ -1,8 +1,10 @@
 #!/bin/sh
-# TODO: set -e, чтобы контейнер падал с ошибкой, если миграции не применились
+# Падаем сразу, если любая команда завершилась с ошибкой (в т.ч. миграции).
+set -e
 
-# TODO: python -m alembic upgrade head
-#  (именно через "python -m", иначе консольный скрипт alembic не увидит
-#  пакет app в рабочей директории и упадёт с ModuleNotFoundError)
+# Запускаем Alembic через "python -m", чтобы текущая рабочая директория (/app)
+# гарантированно оказалась в sys.path и пакет app был импортируем.
+python -m alembic upgrade head
 
-# TODO: exec uvicorn app.api:app --host 0.0.0.0 --port 8000
+# exec заменяет shell-процесс на uvicorn, чтобы сигналы доходили до приложения.
+exec uvicorn app.api:app --host 0.0.0.0 --port 8000
